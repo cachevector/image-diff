@@ -44,7 +44,7 @@ struct Args {
     #[arg(short, long)]
     preview: bool,
 
-    /// Fail if any difference is found (non-zero exit code)
+    /// Fail if any difference is found or a file can't be read (non-zero exit code)
     #[arg(long)]
     fail_on_diff: bool,
 
@@ -85,7 +85,12 @@ fn run_file_diff(args: &Args) -> Result<()> {
         args.mask.as_deref(),
     )?;
 
+    if let (Some(diff_img), Some(output_path)) = (&res.diff_image, &args.output) {
+        diff_img.save(output_path)?;
+    }
+
     if args.json {
+        warn_json_ignores(args);
         println!("{}", serde_json::to_string_pretty(&res)?);
     } else {
         println!("{}", "Comparison Result:".bold());
@@ -96,7 +101,6 @@ fn run_file_diff(args: &Args) -> Result<()> {
 
         if let Some(diff_img) = &res.diff_image {
             if let Some(output_path) = &args.output {
-                diff_img.save(output_path)?;
                 println!("  Diff image saved to: {}", output_path.display().to_string().cyan());
             }
 
@@ -115,6 +119,15 @@ fn run_file_diff(args: &Args) -> Result<()> {
     Ok(())
 }
 
+/// Previews and prompts would corrupt JSON on stdout, so say they are skipped.
+fn warn_json_ignores(args: &Args) {
+    for (set, flag) in [(args.preview, "--preview"), (args.review, "--review")] {
+        if set {
+            eprintln!("warning: {} is ignored with --json", flag);
+        }
+    }
+}
+
 fn run_dir_diff(args: &Args) -> Result<()> {
     let items = dir::compare_directories(
         &args.path_a, 
@@ -125,8 +138,17 @@ fn run_dir_diff(args: &Args) -> Result<()> {
     )?;
 
     let mut diff_count = 0;
+    let error_count = items
+        .iter()
+        .filter(|item| matches!(item.status, dir::DirDiffStatus::Error(_)))
+        .count();
+
+    if args.output.is_some() {
+        eprintln!("warning: --output is ignored when comparing directories");
+    }
 
     if args.json {
+        warn_json_ignores(args);
         println!("{}", serde_json::to_string_pretty(&items)?);
         // Calculate diff_count for exit code even in JSON mode
         for item in &items {
@@ -174,9 +196,10 @@ fn run_dir_diff(args: &Args) -> Result<()> {
             }
         }
 
-        println!("\nSummary: {} files compared, {} differences found.", 
+        println!("\nSummary: {} files compared, {} differences found, {} errors.", 
             items.len(), 
-            diff_count
+            diff_count,
+            error_count
         );
 
         if args.review && diff_count > 0 {
@@ -224,7 +247,8 @@ fn run_dir_diff(args: &Args) -> Result<()> {
         }
     }
 
-    if args.fail_on_diff && diff_count > 0 {
+    // A file that can't be compared can't be confirmed as unchanged.
+    if args.fail_on_diff && (diff_count > 0 || error_count > 0) {
         std::process::exit(1);
     }
 
