@@ -1,4 +1,8 @@
-# image-diff
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cachevector/image-diff/main/docs/assets/image-diff-logo.svg" alt="image-diff logo" width="96" />
+</p>
+
+<h1 align="center">image-diff</h1>
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
