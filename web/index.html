@@ -138,7 +138,7 @@ cart.png                                 97.09     % 0.9736     DIFF
 home.png                                 100.00    % 1.0000     OK
 old.png                                  -          MISSING
 
-Summary: 3 files compared, 2 differences found.
+Summary: 3 files compared, 2 differences found, 0 errors.
 </code></pre></div>
 <p>Folders are searched recursively and files are matched by relative path. PNG, JPEG, WebP and BMP files are compared in parallel.</p>
 <p>The first folder is the reference. A file that is missing from the second folder is a difference. A file that exists <strong>only</strong> in the second folder isn't reported.</p>
@@ -203,7 +203,7 @@ jobs:
         run: image-diff ./goldens ./screenshots --fail-on-diff
 </code></pre></div>
 <blockquote>
-<p>A file that can't be decoded is listed as <code>ERROR</code> but doesn't count as a difference, so it won't fail a folder comparison. Look for <code>"type": "Error"</code> in the JSON output if that matters to you.</p>
+<p>A file that can't be decoded is listed as <code>ERROR</code> and fails the check with <code>--fail-on-diff</code>. In v1.0.0 it doesn't, so look for <code>"type": "Error"</code> in the JSON output if you use that version.</p>
 </blockquote>
 <h2 id="json-output">JSON output</h2>
 <div class="code"><pre tabindex="0"><code>image-diff baseline.png screenshot.png --json
@@ -236,7 +236,7 @@ jobs:
 <div class="code"><pre tabindex="0"><code>image-diff ./goldens ./screenshots --json \
   | jq -r '.[] | select(.status.data.diff_pixels? &gt; 0) | .relative_path'
 </code></pre></div>
-<p><code>--json</code> turns off <code>--output</code>, <code>--preview</code> and <code>--review</code>. Run the command a second time if you need the overlay as well.</p>
+<p><code>--json</code> works together with <code>--output</code>, but turns off <code>--preview</code> and <code>--review</code>. In v1.0.0 it turns off <code>--output</code> too.</p>
 <h2 id="options">Options</h2>
 <div class="code"><pre tabindex="0"><code>image-diff [OPTIONS] &lt;PATH_A&gt; &lt;PATH_B&gt;
 </code></pre></div>

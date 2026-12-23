@@ -72,5 +72,5 @@ image-diff a.png b.png --mask mask.png
 | `-i, --ignore` | Ignore region in `x,y,w,h` format | `[]` |
 | `-m, --mask` | Path to a mask image (black = ignore) | `None` |
 | `--review` | Interactive review mode for directory diffs | `false` |
-| `--json` | Output machine-readable results in JSON format | `false` |
-| `--fail-on-diff` | Return exit code 1 if differences are detected | `false` |
+| `--json` | Output machine-readable results in JSON format. Works with `--output`; skips `--preview` and `--review` | `false` |
+| `--fail-on-diff` | Return exit code 1 if differences are detected or a file can't be read | `false` |
